@@ -7,16 +7,12 @@ import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ConfidenceChip } from "@/components/ai-card";
-
-const services = [
-  { name: "General Consultation", wait: "~25 min" },
-  { name: "Blood Pressure Check", wait: "~10 min" },
-  { name: "Prescription Renewal", wait: "~15 min" },
-  { name: "Vaccination", wait: "~12 min" },
-];
+import { useServices } from "@/lib/api/data";
+import { api } from "@/lib/api/client";
 
 export default function WalkInRegistrationPage() {
-  const [selected, setSelected] = React.useState(services[0].name);
+  const services = useServices()
+  const [selected, setSelected] = React.useState(services[0]?.name ?? "");
   const [issued, setIssued] = React.useState<null | { ticket: string }>(null);
 
   return (
@@ -39,8 +35,13 @@ export default function WalkInRegistrationPage() {
 
           <form
             className="space-y-5"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
+              const form = e.currentTarget as HTMLFormElement
+              const name = (form.elements.namedItem("name") as HTMLInputElement)?.value
+              try {
+                await api.post("/queue", { name, serviceName: selected, type: "WALK_IN" })
+              } catch {}
               setIssued({ ticket: "W-" + String(Math.floor(Math.random() * 90) + 10) });
             }}
           >

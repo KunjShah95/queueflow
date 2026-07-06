@@ -8,27 +8,23 @@ import { MetricCard } from "@/components/metric-card";
 import { Badge, LiveDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useQueueData, useBranchStats } from "@/lib/api/data";
 
 type QueueItem = { id: number; name: string; service: string; branch: string; wait: string; lane: "standard" | "priority" | "walk-in"; serving: boolean };
 
-const initialQueues: QueueItem[] = [
-  { id: 1, name: "Sarah Jenkins", service: "Consultation", branch: "Northside", wait: "24m", lane: "priority", serving: true },
-  { id: 2, name: "Michael Chen", service: "Standard", branch: "Downtown", wait: "12m", lane: "standard", serving: false },
-  { id: 3, name: "Emily Davis", service: "Premium", branch: "Downtown", wait: "5m", lane: "standard", serving: false },
-  { id: 4, name: "Robert Kim", service: "Consultation", branch: "Westside", wait: "18m", lane: "standard", serving: false },
-  { id: 5, name: "Lisa Park", service: "Check-up", branch: "South Loop", wait: "8m", lane: "walk-in", serving: false },
-  { id: 6, name: "James Wilson", service: "Follow-up", branch: "Northside", wait: "35m", lane: "standard", serving: false },
-];
-
-const branchStats = [
-  { name: "Downtown Flagship", count: 12, wait: "5m", status: "efficient", color: "bg-success-600" },
-  { name: "Northside", count: 8, wait: "15m", status: "normal", color: "bg-brand-500" },
-  { name: "Westside Hub", count: 15, wait: "45m", status: "overloaded", color: "bg-danger-500" },
-  { name: "South Loop", count: 6, wait: "22m", status: "delayed", color: "bg-warn-600" },
-];
-
 export default function QueueStatusContent() {
-  const [queues] = React.useState(initialQueues);
+  const queueEntries = useQueueData()
+  const branchStats = useBranchStats()
+
+  const queues: QueueItem[] = queueEntries.map((e, i) => ({
+    id: parseInt(e.id.replace("#", "")) || i + 1,
+    name: e.name,
+    service: e.service,
+    branch: e.branch,
+    wait: e.wait,
+    lane: ("standard" as "standard"),
+    serving: e.status === "Live" || e.status === "Serving",
+  }))
   const serving = queues.find((q) => q.serving);
   const waiting = queues.filter((q) => !q.serving);
 
@@ -38,10 +34,10 @@ export default function QueueStatusContent() {
       <div className="flex-1 space-y-6 p-4 lg:p-8">
         {/* Stats */}
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <MetricCard label="Total in Queue" value="41" icon={Users} delta="+5 vs yesterday" deltaDirection="up" deltaPositive={false} />
-          <MetricCard label="Avg Wait" value="18m" icon={Clock} delta="-3m vs yesterday" deltaDirection="down" />
-          <MetricCard label="Active Branches" value="4" icon={Building2} hint="All reporting live" />
-          <MetricCard label="Served Today" value="127" icon={ListOrdered} delta="+12%" deltaDirection="up" />
+          <MetricCard label="Total in Queue" value={String(queues.length)} icon={Users} delta="+5 vs yesterday" deltaDirection="up" deltaPositive={false} />
+          <MetricCard label="Avg Wait" value="—" icon={Clock} delta="-3m vs yesterday" deltaDirection="down" />
+          <MetricCard label="Active Branches" value={String(branchStats.length)} icon={Building2} hint="All reporting live" />
+          <MetricCard label="Served Today" value="—" icon={ListOrdered} delta="+12%" deltaDirection="up" />
         </div>
 
         {/* Branch Overview Cards */}

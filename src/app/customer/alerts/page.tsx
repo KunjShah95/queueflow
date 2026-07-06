@@ -1,47 +1,21 @@
-import type { Metadata } from "next";
+"use client";
+
+import * as React from "react";
 import { BellRing, Clock, CalendarCheck2, Sparkles, Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { HeroReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
+import { useAlerts, type NotificationItem } from "@/lib/api/data";
 
-export const metadata: Metadata = { title: "Alerts" };
-
-const alerts = [
-  {
-    icon: BellRing,
-    tone: "bg-success-50 text-success-700",
-    title: "You're 3rd in line",
-    body: "General Consultation at City Health Clinic. Estimated start 14:15.",
-    time: "2 min ago",
-    unread: true,
-  },
-  {
-    icon: Clock,
-    tone: "bg-warn-50 text-warn-700",
-    title: "Slight delay at City Health Clinic",
-    body: "Your estimated start moved from 14:05 to 14:15. We'll keep you posted.",
-    time: "18 min ago",
-    unread: true,
-  },
-  {
-    icon: Sparkles,
-    tone: "bg-brand-50 text-brand-700",
-    title: "Smart suggestion",
-    body: "Tomorrow 10:00 AM has the shortest wait for your usual service.",
-    time: "1 h ago",
-    unread: false,
-  },
-  {
-    icon: CalendarCheck2,
-    tone: "bg-brand-50 text-brand-700",
-    title: "Booking confirmed",
-    body: "Physio Follow-up today at 17:00 with Alex Kim, Northside Wellness.",
-    time: "3 h ago",
-    unread: false,
-  },
-];
+const iconMap: Record<string, typeof BellRing> = {
+  BellRing,
+  Clock,
+  Sparkles,
+  CalendarCheck2,
+};
 
 export default function AlertsPage() {
+  const alerts = useAlerts()
   return (
     <div className="mx-auto max-w-2xl">
       <HeroReveal>
@@ -70,7 +44,7 @@ export default function AlertsPage() {
                   a.tone
                 )}
               >
-                <a.icon className="h-5 w-5" aria-hidden />
+                {React.createElement(iconMap[a.icon] ?? BellRing, { className: "h-5 w-5" }) }
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">

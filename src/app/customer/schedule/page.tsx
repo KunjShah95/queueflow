@@ -6,7 +6,11 @@ import { Badge, LiveDot } from "@/components/ui/badge";
 import { HeroReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Today's Schedule" };
+export const metadata: Metadata = {
+  title: "Today's Schedule",
+  description:
+    "View your upcoming appointments and scheduled services. Reschedule or cancel as needed.",
+};
 
 const appointments = [
   {

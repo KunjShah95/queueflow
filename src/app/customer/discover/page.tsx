@@ -16,7 +16,11 @@ import { Card } from "@/components/ui/card";
 import { HeroReveal, Stagger, StaggerItem } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Discover Services" };
+export const metadata: Metadata = {
+  title: "Discover Services",
+  description:
+    "Discover services offered by nearby branches. Compare wait times and book appointments instantly.",
+};
 
 const categories = [
   { label: "Medical", icon: Stethoscope, count: 24 },

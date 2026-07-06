@@ -779,20 +779,44 @@ export default function LandingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "SoftwareApplication",
-            name: "QueueFlow AI",
-            applicationCategory: "BusinessApplication",
-            operatingSystem: "Web",
-            description:
-              "Queue management and predictive scheduling platform powered by AI.",
-            offers: {
-              "@type": "AggregateOffer",
-              lowPrice: "49",
-              priceCurrency: "USD",
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "QueueFlow AI",
+              applicationCategory: "BusinessApplication",
+              operatingSystem: "Web",
+              description:
+                "Queue management and predictive scheduling platform powered by AI.",
+              offers: {
+                "@type": "AggregateOffer",
+                lowPrice: "49",
+                priceCurrency: "USD",
+              },
             },
-          }),
+            {
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "QueueFlow AI",
+              url: "https://queueflow.ai",
+              logo: "https://queueflow.ai/og-image.png",
+              description:
+                "AI-powered queue management and predictive scheduling platform.",
+              foundingDate: "2025",
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: f.a,
+                },
+              })),
+            },
+          ]),
         }}
       />
     </>

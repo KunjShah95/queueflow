@@ -14,7 +14,11 @@ import { Badge, LiveDot } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
-export const metadata: Metadata = { title: "Consultation Workspace" };
+export const metadata: Metadata = {
+  title: "Consultation Workspace",
+  description:
+    "Active consultation workspace. Manage appointments, take notes, and deliver services efficiently.",
+};
 
 const history = [
   { date: "Mar 14, 2026", title: "Hypertension follow-up", note: "Adjusted medication dosage. BP 142/95." },

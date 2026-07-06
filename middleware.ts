@@ -1,48 +1,60 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { parseSession, PROTECTED_ROUTES } from "@/lib/auth";
+import { NextResponse, type NextRequest } from "next/server"
+import { verifyToken, getTokenFromCookies } from "@/server/lib/session"
 
-const LOGIN_URL = "/auth/login";
+const LOGIN_URL = "/auth/login"
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+const PROTECTED_ROUTES = ["/admin", "/staff", "/customer", "/onboarding"]
 
-  // Only protect specific route prefixes
-  const isProtected = PROTECTED_ROUTES.some((route) =>
-    pathname === route || pathname.startsWith(route + "/")
-  );
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  const isProtected = PROTECTED_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(route + "/")
+  )
 
   if (!isProtected) {
-    return NextResponse.next();
+    return NextResponse.next()
   }
 
-  const session = parseSession(request.cookies.toString());
-  const isLoggedIn = session !== null;
-
-  if (!isLoggedIn) {
-    const loginUrl = new URL(LOGIN_URL, request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+  const cookieString = request.cookies.toString()
+  const token = getTokenFromCookies(cookieString)
+  let session = null
+  if (token) {
+    session = await verifyToken(token)
   }
 
-  // Role-based access: admin routes need admin role
-  if (pathname.startsWith("/admin") && session.role !== "admin") {
-    const loginUrl = new URL(LOGIN_URL, request.url);
+  if (!session) {
+    const loginUrl = new URL(LOGIN_URL, request.url)
+    loginUrl.searchParams.set("redirect", pathname)
+    return NextResponse.redirect(loginUrl)
+  }
+
+  if (pathname.startsWith("/admin") && !["OWNER", "ADMIN"].includes(session.role)) {
+    const loginUrl = new URL(LOGIN_URL, request.url)
     loginUrl.searchParams.set(
       "error",
       "You need admin privileges to access that page"
-    );
-    return NextResponse.redirect(loginUrl);
+    )
+    return NextResponse.redirect(loginUrl)
   }
 
-  return NextResponse.next();
+  if (pathname.startsWith("/staff") && session.role !== "STAFF" && session.role !== "ADMIN") {
+    const loginUrl = new URL(LOGIN_URL, request.url)
+    loginUrl.searchParams.set(
+      "error",
+      "You need staff privileges to access that page"
+    )
+    return NextResponse.redirect(loginUrl)
+  }
+
+  return NextResponse.next()
 }
 
 export const config = {
   matcher: [
-    // Match all protected route prefixes
     "/admin/:path*",
     "/staff/:path*",
     "/customer/:path*",
     "/onboarding/:path*",
   ],
-};
+}

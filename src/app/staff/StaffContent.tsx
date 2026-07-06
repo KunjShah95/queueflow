@@ -9,59 +9,11 @@ import { AiCard } from "@/components/ai-card";
 import { Card } from "@/components/ui/card";
 import { Badge, LiveDot } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
-const schedule = [
-  {
-    time: "09:00",
-    name: "Amelia Ford",
-    service: "Annual Physical",
-    duration: "30 min",
-    status: "Completed",
-    tone: "neutral" as const,
-  },
-  {
-    time: "09:45",
-    name: "Noah Patel",
-    service: "Follow-up Consultation",
-    duration: "20 min",
-    status: "Completed",
-    tone: "neutral" as const,
-  },
-  {
-    time: "10:30",
-    name: "Lucia Mendez",
-    service: "General Consultation",
-    duration: "20 min",
-    status: "In progress",
-    tone: "live" as const,
-  },
-  {
-    time: "11:00",
-    name: "Jordan Rivera",
-    service: "General Consultation",
-    duration: "20 min",
-    status: "In queue · 3rd",
-    tone: "brand" as const,
-  },
-  {
-    time: "11:30",
-    name: "Chen Wei",
-    service: "Blood Pressure Check",
-    duration: "15 min",
-    status: "High no-show risk",
-    tone: "warn" as const,
-  },
-  {
-    time: "12:00",
-    name: "Fatima Al-Rashid",
-    service: "Vaccination",
-    duration: "10 min",
-    status: "Confirmed",
-    tone: "brand" as const,
-  },
-];
+import { useStaffSchedule, useDashboardMetrics } from "@/lib/api/data";
 
 export default function StaffScheduleContent() {
+  const schedule = useStaffSchedule()
+  const metrics = useDashboardMetrics()
   return (
     <>
       <Topbar heading="Today's Schedule" live />

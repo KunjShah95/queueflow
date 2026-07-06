@@ -8,26 +8,23 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const queueData = [
-  { id: "#1042", name: "Sarah Jenkins", service: "Consultation", branch: "Northside", wait: "24m", status: "Delayed", tone: "danger" as const },
-  { id: "#1043", name: "Michael Chen", service: "Standard", branch: "Downtown", wait: "12m", status: "Live", tone: "live" as const },
-  { id: "#1044", name: "Emily Davis", service: "Premium", branch: "Downtown", wait: "5m", status: "Live", tone: "live" as const },
-  { id: "#1045", name: "Robert Kim", service: "Consultation", branch: "Westside", wait: "18m", status: "Waiting", tone: "brand" as const },
-  { id: "#1046", name: "Lisa Park", service: "Check-up", branch: "South Loop", wait: "8m", status: "Waiting", tone: "brand" as const },
-];
+import { useDashboardMetrics, useQueueData, useBranchStats } from "@/lib/api/data";
 
 export default function ExecutiveDashboardContent() {
+  const metrics = useDashboardMetrics()
+  const queueData = useQueueData()
+  const branchStats = useBranchStats()
+
   return (
     <>
       <Topbar heading="Executive Overview" live branch="All Branches" />
       <div className="flex-1 space-y-6 p-4 lg:p-8">
         {/* KPI Grid */}
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-          <MetricCard label="Revenue Today" value="$14,250" icon={TrendingUp} delta="+8%" deltaDirection="up" />
-          <MetricCard label="Avg Wait Time" value="18m" icon={Clock} delta="+2m" deltaDirection="up" deltaPositive={false} />
-          <MetricCard label="Total Bookings" value="342" icon={CalendarCheck} delta="+12%" deltaDirection="up" />
-          <MetricCard label="Staff Efficiency" value="94/100" icon={Zap} hint="14% above target" />
+          <MetricCard label="Revenue Today" value={metrics.revenueToday} icon={TrendingUp} delta="+8%" deltaDirection="up" />
+          <MetricCard label="Avg Wait Time" value={metrics.avgWaitTime} icon={Clock} delta="+2m" deltaDirection="up" deltaPositive={false} />
+          <MetricCard label="Total Bookings" value={metrics.totalBookings} icon={CalendarCheck} delta="+12%" deltaDirection="up" />
+          <MetricCard label="Staff Efficiency" value={metrics.staffEfficiency} icon={Zap} hint="14% above target" />
         </div>
 
         {/* Main Grid */}

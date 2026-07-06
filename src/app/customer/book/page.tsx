@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { HeroReveal } from "@/components/motion";
 import { cn } from "@/lib/utils";
+import { useBranchesForBooking } from "@/lib/api/data";
 
 const filters = ["Nearby", "Fastest", "Top Rated"];
 
@@ -24,31 +25,8 @@ const categories = [
   { label: "Govt", icon: Building2, color: "text-ink-muted" },
 ];
 
-const branches = [
-  {
-    name: "City Health Clinic",
-    wait: "5 min wait",
-    tone: "success" as const,
-    distance: "1.2 miles away • 123 Main St",
-    recommended: true,
-  },
-  {
-    name: "First National Bank",
-    wait: "15 min wait",
-    tone: "warn" as const,
-    distance: "2.5 miles away • 456 Oak Ave",
-    recommended: false,
-  },
-  {
-    name: "Northside Wellness Spa",
-    wait: "25 min wait",
-    tone: "warn" as const,
-    distance: "3.8 miles away • 789 Pine Rd",
-    recommended: false,
-  },
-];
-
 export default function BookServicesPage() {
+  const branches = useBranchesForBooking()
   const [activeFilter, setActiveFilter] = React.useState("Nearby");
 
   return (

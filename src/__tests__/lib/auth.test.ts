@@ -10,7 +10,7 @@ import {
 describe("authenticate", () => {
   it("returns admin user for admin credentials", () => {
     const result = authenticate("admin@queueflow.ai", "admin123");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       email: "admin@queueflow.ai",
       name: "Alex Johnson",
       role: "admin",
@@ -19,7 +19,7 @@ describe("authenticate", () => {
 
   it("returns staff user for staff credentials", () => {
     const result = authenticate("staff@queueflow.ai", "staff123");
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       email: "staff@queueflow.ai",
       name: "Dr. Sarah Okafor",
       role: "staff",

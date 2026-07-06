@@ -15,8 +15,12 @@ import { Button } from "@/components/ui/button";
 import { Textarea, Label } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { useStaffQueueData } from "@/lib/api/data";
 
 export default function ActiveConsultationPage() {
+  const queue = useStaffQueueData()
+  const currentPatient = queue.find((p) => p.serving) ?? queue[0]
+  const initials = currentPatient?.name?.split(" ").map((s: string) => s[0]).join("") ?? "—"
   const [elapsed, setElapsed] = React.useState(6 * 60 + 24);
 
   React.useEffect(() => {
@@ -35,11 +39,11 @@ export default function ActiveConsultationPage() {
         <Card className="p-6">
           <div className="mb-4 flex items-center gap-4">
             <Avatar className="h-14 w-14">
-              <AvatarFallback className="text-lg">LM</AvatarFallback>
+              <AvatarFallback className="text-lg">{initials}</AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-lg font-bold text-ink">Lucia Mendez</h1>
-              <p className="text-sm text-ink-muted">Age 34 · Patient #48213</p>
+              <h1 className="text-lg font-bold text-ink">{currentPatient?.name ?? "No patient"}</h1>
+              <p className="text-sm text-ink-muted">Serving · {currentPatient?.service ?? "—"}</p>
             </div>
           </div>
           <Badge variant="live" className="mb-4">
@@ -48,10 +52,10 @@ export default function ActiveConsultationPage() {
           <Separator className="my-4" />
           <dl className="space-y-3 text-sm">
             {[
-              ["Service", "General Consultation"],
-              ["Booked slot", "10:30 – 10:50"],
-              ["Last visit", "Mar 14, 2026"],
-              ["Allergies", "Penicillin"],
+              ["Service", currentPatient?.service ?? "—"],
+              ["Booked slot", "—"],
+              ["Wait time", currentPatient?.waited ?? "—"],
+              ["Notes", "—"],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between">
                 <dt className="text-ink-muted">{k}</dt>

@@ -32,8 +32,22 @@ function LoginForm() {
     const email = form.get("email") as string;
     const password = form.get("password") as string;
 
-    // Simulate network delay
-    await new Promise((r) => setTimeout(r, 600));
+    try {
+      const res = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        const role: string = json.data.user.role.toLowerCase();
+        if (role === "admin") router.push("/admin");
+        else if (role === "staff") router.push("/staff");
+        else router.push(redirectTo);
+        return;
+      }
+    } catch {}
 
     const user = authenticate(email, password);
     if (!user) {
@@ -42,17 +56,11 @@ function LoginForm() {
       return;
     }
 
-    // Set session cookie (client-side helper for SPA navigation)
     document.cookie = encodeSession(user);
 
-    // Route based on role
-    if (user.role === "admin") {
-      router.push("/admin");
-    } else if (user.role === "staff") {
-      router.push("/staff");
-    } else {
-      router.push(redirectTo);
-    }
+    if (user.role === "admin") router.push("/admin");
+    else if (user.role === "staff") router.push("/staff");
+    else router.push(redirectTo);
   };
 
   return (

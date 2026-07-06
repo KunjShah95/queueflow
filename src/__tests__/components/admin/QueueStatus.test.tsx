@@ -9,6 +9,16 @@ vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: any) => <>{children}</>,
 }));
 
+vi.mock("@/lib/api/client", () => ({
+  api: {
+    get: () => Promise.reject(new Error("No API")),
+    post: () => Promise.reject(new Error("No API")),
+    patch: () => Promise.reject(new Error("No API")),
+    auth: { me: () => Promise.reject(new Error("No API")) },
+    appointments: { list: () => Promise.reject(new Error("No API")) },
+  },
+}));
+
 describe("QueueStatusContent", () => {
   it("renders the heading", () => {
     render(<QueueStatusContent />);
@@ -23,14 +33,10 @@ describe("QueueStatusContent", () => {
     expect(screen.getByText("Served Today")).toBeInTheDocument();
   });
 
-  it("renders metric values", () => {
+  it("renders metric values from fallback data", () => {
     render(<QueueStatusContent />);
-    // "41" is the total queue count, "18m" is avg wait
-    const totalTexts = screen.getAllByText("41");
-    expect(totalTexts.length).toBeGreaterThanOrEqual(1);
-    const avgWaitTexts = screen.getAllByText("18m");
-    expect(avgWaitTexts.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("127")).toBeInTheDocument();
+    expect(screen.getByText("5")).toBeInTheDocument();
+    expect(screen.getAllByText("4").length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders branch overview cards", () => {
@@ -45,14 +51,14 @@ describe("QueueStatusContent", () => {
   it("renders the Now Serving section", () => {
     render(<QueueStatusContent />);
     expect(screen.getByText("Now Serving")).toBeInTheDocument();
-    expect(screen.getByText("Sarah Jenkins")).toBeInTheDocument();
+    expect(screen.getByText("Michael Chen")).toBeInTheDocument();
   });
 
   it("renders the waiting queue", () => {
     render(<QueueStatusContent />);
-    expect(screen.getByText("Michael Chen")).toBeInTheDocument();
-    expect(screen.getByText("Emily Davis")).toBeInTheDocument();
+    expect(screen.getByText("Sarah Jenkins")).toBeInTheDocument();
     expect(screen.getByText("Robert Kim")).toBeInTheDocument();
+    expect(screen.getByText("Lisa Park")).toBeInTheDocument();
   });
 
   it("renders the Call Next button", () => {

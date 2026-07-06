@@ -15,7 +15,11 @@ import { Card } from "@/components/ui/card";
 import { Badge, LiveDot } from "@/components/ui/badge";
 import { HeroReveal } from "@/components/motion";
 
-export const metadata: Metadata = { title: "Home" };
+export const metadata: Metadata = {
+  title: "Home",
+  description:
+    "Your QueueFlow dashboard. Track queue position, manage appointments, and discover services near you.",
+};
 
 const activity = [
   { icon: Landmark, title: "Consultation", meta: "Central Branch • Oct 12" },

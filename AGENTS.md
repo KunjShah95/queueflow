@@ -81,9 +81,110 @@ Test the same pattern for any other browser-only library.
   - Any valid email + 3+ char password → customer role
 - Auth utilities in `@/lib/auth.ts`: `authenticate()`, `encodeSession()`, `parseSession()`, `clearSessionCookie()`.
 
-## Testing
+## Backend API (`/api/v1/*`)
 
-- **Framework**: Vitest + @testing-library/react + @testing-library/jest-dom + jsdom.
+Production-grade SaaS backend with multi-tenancy, JWT auth, and PostgreSQL via Prisma 7.
+
+### Data Model (13 tables)
+
+| Table | Purpose |
+|-------|---------|
+| `organizations` | Multi-tenant root — every row is scoped to an org |
+| `branches` | Physical locations under an org |
+| `users` | All roles: OWNER, ADMIN, STAFF, CUSTOMER |
+| `services` | Offerings with duration + price (cents) |
+| `staff_services` | Many-to-many: which staff does which service |
+| `time_slots` | Generated availability slots |
+| `appointments` | Booked slots (status: PENDING → CONFIRMED → IN_PROGRESS → COMPLETED) |
+| `queue_entries` | Walk-in queue with ticket number + position |
+| `notifications` | Push/SMS/Email notification log |
+| `payment_transactions` | Stripe payment records (cents) |
+| `feedback` | Post-service ratings |
+| `audit_logs` | Security trail of all mutations |
+
+### Auth Flow
+
+- **POST /api/v1/auth/login** — email/password → JWT (24h) → httpOnly cookie + JSON body
+- **POST /api/v1/auth/register** — creates CUSTOMER user
+- **GET /api/v1/auth/me** — current user from cookie
+- **POST /api/v1/auth/logout** — clears cookie
+- JWT secret via `JWT_SECRET` env var
+- Middleware protects `/admin`, `/staff`, `/customer`, `/onboarding` routes
+- Role check: admin routes require `OWNER` or `ADMIN`
+
+### API Routes
+
+```
+GET/POST   /api/v1/organizations
+GET/PATCH  /api/v1/organizations/[orgId]
+DELETE     /api/v1/organizations/[orgId]         (OWNER only)
+GET/POST   /api/v1/branches
+GET/PATCH  /api/v1/branches/[branchId]
+GET/POST   /api/v1/users
+GET/PATCH  /api/v1/users/[userId]
+GET/POST   /api/v1/services
+GET/PATCH  /api/v1/services/[serviceId]
+GET/POST   /api/v1/appointments?branchId=&status=&dateFrom=&dateTo=
+GET/PATCH  /api/v1/appointments/[appointmentId]
+GET/POST   /api/v1/queue?active=true&branchId=
+GET/PATCH  /api/v1/queue/[entryId]
+GET        /api/health
+POST       /api/v1/webhooks/stripe
+```
+
+All POST/PATCH/PAGINATED endpoints require auth. List endpoints support `?page=&limit=` (default 20, max 100).
+
+### Multi-tenancy
+
+- Every resource row has `organization_id` (not nullable).
+- All queries filter by `organizationId` from the JWT session.
+- Branch-scoped queries use `branchId` as an additional filter.
+- Cross-tenant data leaks prevented at the service layer, not by developer discipline.
+
+### Architecture
+
+```
+src/
+├── server/
+│   ├── db/client.ts           — PrismaClient singleton (Pg adapter)
+│   ├── lib/
+│   │   ├── errors.ts          — AppError hierarchy (404/401/403/409/422/429)
+│   │   ├── session.ts         — JWT create/verify (jose)
+│   │   ├── password.ts        — bcryptjs hash/verify
+│   │   ├── api-utils.ts       — pagination, response helpers, session from request
+│   │   └── logger.ts          — pino structured logging
+│   ├── services/              — Business logic per entity
+│   └── middleware/
+│       ├── auth.ts            — API auth helpers
+│       └── rate-limit.ts      — In-memory rate limiter
+├── app/api/v1/                — Next.js API routes
+└── lib/api/client.ts          — Frontend API client
+```
+
+### Error Envelope
+
+Success: `{ data: ... }`
+Failure: `{ error: { code, message, details? } }`
+
+Status codes: 200/201/400/401/403/404/409/422/429/500 — never 200 with error body.
+
+### Demo Credentials (seeded)
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@queueflow.ai | admin123 |
+| Staff | staff@queueflow.ai | admin123 |
+| Customer | customer@queueflow.ai | admin123 |
+
+### DB Commands
+
+```bash
+npx prisma migrate dev --name <name>   # Create migration
+npx prisma db seed                      # Seed demo data
+npx prisma studio                       # Browse data
+```
+
+## Testing
 - **Config**: `vitest.config.ts` at project root.
 - **Setup**: `src/__tests__/setup.ts` (imports jest-dom matchers).
 - **Run**: `npm test` (vitest run), `npm run test:watch` (vitest watch mode).
@@ -103,7 +204,7 @@ npm run dev        # Development server (Turbopack)
 npm run build      # Production build (35 static pages)
 npm run start      # Production server
 npm run lint       # ESLint (not auto-run during build)
-npm test           # Vitest (98 tests across 11 files)
+npm test       # Vitest (155 tests across 19 files)
 ```
 
 ## Important Notes

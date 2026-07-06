@@ -14,35 +14,39 @@ import { Badge, LiveDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useQueuePosition } from "@/lib/api/data";
 
-const journey = [
-  {
-    title: "Checked in remotely",
-    meta: "13:32 — joined from mobile",
-    state: "done" as const,
-    icon: Check,
-  },
-  {
-    title: "In the queue",
-    meta: "Position 3 of 9 · moving steadily",
-    state: "current" as const,
-    icon: Clock,
-  },
-  {
-    title: "Called to counter",
-    meta: "We'll notify you 5 minutes before",
-    state: "todo" as const,
-    icon: BellRing,
-  },
-  {
-    title: "Service in progress",
-    meta: "Room 4 · Dr. Sarah",
-    state: "todo" as const,
-    icon: DoorOpen,
-  },
-];
+function buildJourney(pos: number, total: number) {
+  return [
+    {
+      title: "Checked in remotely",
+      meta: "joined from mobile",
+      state: "done" as const,
+      icon: Check,
+    },
+    {
+      title: "In the queue",
+      meta: `Position ${pos} of ${total} · moving steadily`,
+      state: "current" as const,
+      icon: Clock,
+    },
+    {
+      title: "Called to counter",
+      meta: "We'll notify you 5 minutes before",
+      state: "todo" as const,
+      icon: BellRing,
+    },
+    {
+      title: "Service in progress",
+      meta: "Room 4 · Dr. Sarah",
+      state: "todo" as const,
+      icon: DoorOpen,
+    },
+  ]
+}
 
 export default function LiveQueuePage() {
+  const qp = useQueuePosition()
   return (
     <div className="flex flex-col gap-8 lg:flex-row">
       <div className="flex-1 lg:flex lg:flex-col lg:gap-8">
@@ -55,7 +59,7 @@ export default function LiveQueuePage() {
                 <span className="uppercase tracking-wider">Live updates active</span>
               </Badge>
               <h1 className="mb-2 text-5xl font-bold tracking-tight text-brand-900 lg:text-6xl">
-                3rd in line
+                {qp.position === 1 ? "1st" : qp.position === 2 ? "2nd" : qp.position === 3 ? "3rd" : `${qp.position}th`} in line
               </h1>
               <p className="text-lg text-ink-muted lg:text-2xl">
                 General Consultation
@@ -83,7 +87,7 @@ export default function LiveQueuePage() {
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-ink-muted">
                   Estimated start
                 </p>
-                <p className="text-2xl font-bold text-ink lg:text-4xl">14:15</p>
+                <p className="text-2xl font-bold text-ink lg:text-4xl">{qp.estimatedStart}</p>
               </div>
             </Card>
             <Card className="flex flex-col items-center justify-center p-4 text-center lg:flex-row lg:justify-start lg:gap-6 lg:p-8 lg:text-left">
@@ -117,7 +121,7 @@ export default function LiveQueuePage() {
                 className="absolute left-[19px] top-2 h-[38%] w-0.5 bg-success-600"
                 aria-hidden
               />
-              {journey.map((step) => (
+              {buildJourney(qp.position, qp.total).map((step) => (
                 <li key={step.title} className="relative z-10 mb-6 flex items-start last:mb-0">
                   <span
                     className={cn(

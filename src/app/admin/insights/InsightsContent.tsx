@@ -8,18 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-
-const hourlyRisk = [
-  { hour: "8AM", risk: 30, color: "bg-brand-100" },
-  { hour: "9AM", risk: 45, color: "bg-brand-200" },
-  { hour: "10AM", risk: 60, color: "bg-brand-300" },
-  { hour: "11AM", risk: 90, color: "bg-danger-400" },
-  { hour: "12PM", risk: 55, color: "bg-brand-300" },
-  { hour: "1PM", risk: 35, color: "bg-brand-200" },
-  { hour: "2PM", risk: 25, color: "bg-brand-100" },
-];
+import { useNoShowRisk } from "@/lib/api/data";
 
 export default function InsightsContent() {
+  const hourlyRisk = useNoShowRisk()
   return (
     <>
       <Topbar heading="AI Insight Center" />

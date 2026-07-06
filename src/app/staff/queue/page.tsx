@@ -14,17 +14,9 @@ import { Card } from "@/components/ui/card";
 import { Badge, LiveDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useStaffQueueData } from "@/lib/api/data";
 
 type Lane = "standard" | "priority" | "walk-in";
-
-const initialQueue = [
-  { id: 1, name: "Lucia Mendez", service: "General Consultation", waited: "0 min", lane: "standard" as Lane, serving: true },
-  { id: 2, name: "Jordan Rivera", service: "General Consultation", waited: "12 min", lane: "standard" as Lane, serving: false },
-  { id: 3, name: "Elena Vasquez", service: "Urgent Assessment", waited: "4 min", lane: "priority" as Lane, serving: false },
-  { id: 4, name: "Marcus Bell", service: "Blood Test Review", waited: "18 min", lane: "standard" as Lane, serving: false },
-  { id: 5, name: "Priya Sharma", service: "Walk-in Enquiry", waited: "7 min", lane: "walk-in" as Lane, serving: false },
-  { id: 6, name: "Tom Keller", service: "Prescription Renewal", waited: "22 min", lane: "walk-in" as Lane, serving: false },
-];
 
 const laneStyles: Record<Lane, { label: string; chip: string }> = {
   standard: { label: "Standard", chip: "bg-brand-50 text-brand-700" },
@@ -33,6 +25,7 @@ const laneStyles: Record<Lane, { label: string; chip: string }> = {
 };
 
 export default function StaffQueueMonitor() {
+  const initialQueue = useStaffQueueData()
   const [queue, setQueue] = React.useState(initialQueue);
 
   const serving = queue.find((q) => q.serving);

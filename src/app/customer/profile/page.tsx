@@ -17,8 +17,10 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
+import { useUserProfile } from "@/lib/api/data";
 
 export default function CustomerProfilePage() {
+  const profile = useUserProfile()
   const [reminders, setReminders] = React.useState(true);
   const [smsAlerts, setSmsAlerts] = React.useState(false);
 
@@ -28,14 +30,14 @@ export default function CustomerProfilePage() {
         <Card className="mb-6 p-6">
           <div className="flex items-center gap-4">
             <Avatar className="h-16 w-16">
-              <AvatarFallback className="text-xl">JR</AvatarFallback>
+              <AvatarFallback className="text-xl">{profile.initials}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <h1 className="text-xl font-bold text-ink">Jordan Rivera</h1>
-              <p className="text-sm text-ink-muted">jordan.rivera@email.com</p>
+              <h1 className="text-xl font-bold text-ink">{profile.name}</h1>
+              <p className="text-sm text-ink-muted">{profile.email}</p>
               <p className="mt-1 flex items-center gap-1 text-xs font-medium text-warn-700">
                 <Star className="h-3.5 w-3.5 fill-warn-600 text-warn-600" aria-hidden />
-                Gold member · 320 loyalty points
+                {profile.tier} member · {profile.points} loyalty points
               </p>
             </div>
             <button
